@@ -1,5 +1,7 @@
 ion-menu ion-toolbar { --background: #f8f5fb; --color: #251d30; }
-.network-banner { min-height: 30px; display: flex; justify-content: center; align-items: center; gap: 5px; padding: 5px 10px; color: #236642; background: #eaf7ef; font-size: 10px; }
+:host { --citer-safe-top: max(env(safe-area-inset-top, 0px), 28px); }
+.network-banner { position: absolute; z-index: 1000; top: var(--citer-safe-top); right: 0; left: 0; min-height: 30px; display: flex; justify-content: center; align-items: center; gap: 5px; padding: 5px 10px; color: #236642; background: #eaf7ef; font-size: 10px; }
+.network-banner + ion-split-pane { top: calc(var(--citer-safe-top) + 30px); height: calc(100% - var(--citer-safe-top) - 30px); }
 .network-banner ion-icon { font-size: 13px; }
 .network-banner.offline { color: #8a4c16; background: #fff2df; }
 ion-menu ion-title { display: flex; align-items: center; gap: 9px; font-size: 17px; font-weight: 760; }

@@ -1,2 +1,0 @@
-Ya están incluidas las capturas del aviso offline y de la sincronización de demostración.
-Falta una captura dedicada del banner del detector mostrando “En línea” y otra mostrando “Sin conexión”.

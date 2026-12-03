@@ -1,0 +1,1 @@
+Capturas del detector de conectividad realizadas en emulador Pixel 7: 01-en-linea-wifi.png y 02-sin-conexion.png. La captura sin conexión se obtuvo al desactivar Wi-Fi; se restauró Wi-Fi al terminar.

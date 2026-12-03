@@ -1,0 +1,1 @@
+Evidencias actualizadas: 01-aviso-sin-conexion.png y 02-sincronizacion-demostracion.png; 03-en-linea-wifi.png y 04-sin-conexion.png muestran ambos estados del detector en el emulador Pixel 7.
