@@ -1,0 +1,13 @@
+flowchart TD
+    A[La app inicia] --> B[Network.getStatus lee estado actual]
+    B --> C[Banner muestra En línea o Sin conexión]
+    C --> D{Usuario confirma una cita}
+    D --> E[Ionic Storage guarda la cita en cola]
+    E --> F{¿Hay conexión?}
+    F -- No --> G[Mostrar aviso: se guardará localmente]
+    G --> H[Conservar cita en la cola persistente]
+    H --> I[networkStatusChange detecta reconexión]
+    I --> J[Procesar cola de demostración]
+    F -- Sí --> J
+    J --> K[Archivar cita localmente como procesada]
+    K --> L[Actualizar contador y mostrar confirmación]

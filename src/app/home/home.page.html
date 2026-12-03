@@ -75,11 +75,12 @@
         <div class="section-heading times-heading"><h2>Horarios disponibles</h2></div>
         <ion-list class="time-list"><div class="time-grid"><button *ngFor="let time of times" [class.selected]="selectedTime === time" (click)="selectedTime = time">{{ time }}</button></div></ion-list>
         <div class="section-heading details-heading"><h2>Tus datos</h2></div>
+        <div *ngIf="!isOnline" class="offline-save-note" role="status"><ion-icon name="cloud-offline-outline"></ion-icon><span>Estás sin conexión, tus datos se guardarán localmente.</span></div>
         <label class="field-label">Nombre<input [(ngModel)]="customer.name" type="text" placeholder="Alex Morgan" autocomplete="name"></label>
         <label class="field-label">Número de teléfono<input [(ngModel)]="customer.phone" type="tel" placeholder="+1 (902) 555-0142" autocomplete="tel"></label>
         <label class="field-label">Correo para confirmación<input [(ngModel)]="customer.email" type="email" placeholder="alex@email.com" autocomplete="email"></label>
         <div class="total-row"><span>Total</span><strong>RD$ {{ selectedService.price }}.00 · sin cargos</strong></div>
-        <ion-button expand="block" class="primary-button confirm-button" (click)="confirmBooking()">Confirmar cita</ion-button>
+        <ion-button expand="block" class="primary-button confirm-button" [disabled]="savingBooking" (click)="confirmBooking()">{{ savingBooking ? 'Guardando localmente…' : 'Confirmar cita' }}</ion-button>
         <p class="privacy-note">Tu teléfono solo se usará para gestionar tu reserva.</p>
       </section>
 

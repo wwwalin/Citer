@@ -1,5 +1,7 @@
 import { Component, HostListener } from '@angular/core';
 import { ActionSheetController, ToastController } from '@ionic/angular/lazy';
+import { NetworkService } from '../../../detector_red/network.service';
+import { OfflineBookingService } from '../../../modo_offline/offline-booking.service';
 
 type Screen = 'welcome' | 'explore' | 'service' | 'booking' | 'confirmed';
 type Category = 'Todos' | 'Peluquería' | 'Uñas' | 'Barbería';
@@ -41,6 +43,8 @@ export class HomePage {
   savedBusinesses: string[] = [];
   showSavedOnly = false;
   hasBooking = false;
+  isOnline = false;
+  savingBooking = false;
   imageScale = 1;
   private pinchStartDistance = 0;
   private pinchStartScale = 1;
@@ -68,8 +72,14 @@ export class HomePage {
   ];
   days: AppointmentDay[] = this.makeUpcomingDays();
 
-  constructor(private toastController: ToastController, private actionSheetController: ActionSheetController) {
+  constructor(
+    private toastController: ToastController,
+    private actionSheetController: ActionSheetController,
+    private readonly network: NetworkService,
+    private readonly offlineBookings: OfflineBookingService,
+  ) {
     this.selectedDate = this.days[0]?.iso ?? '';
+    this.network.status$.subscribe((status) => { this.isOnline = status.connected; });
   }
 
   get filteredBusinesses(): Business[] {
@@ -271,14 +281,43 @@ export class HomePage {
     }, 650);
   }
 
-  confirmBooking(): void {
+  async confirmBooking(): Promise<void> {
+    if (this.savingBooking) return;
     if (!this.customer.name.trim() || !this.customer.phone.trim() || !this.customer.email.trim()) {
       void this.showToast('Completa tu nombre, teléfono y correo para continuar');
       return;
     }
+    this.savingBooking = true;
     this.bookingCode = `CIT-${Math.floor(100000 + Math.random() * 900000)}`;
-    this.hasBooking = true;
-    this.screen = 'confirmed';
+    try {
+      // La reserva se guarda primero en el dispositivo, esté online o no.
+      await this.offlineBookings.saveForLater({
+        id: this.bookingCode,
+        bookingCode: this.bookingCode,
+        name: this.customer.name.trim(),
+        phone: this.customer.phone.trim(),
+        email: this.customer.email.trim(),
+        business: this.currentBusiness?.name ?? 'Negocio',
+        service: this.selectedService.name,
+        date: this.selectedDate,
+        time: this.selectedTime,
+        price: this.selectedService.price,
+        createdAt: new Date().toISOString(),
+      });
+      if (this.network.currentStatus.connected) {
+        await this.offlineBookings.syncPending();
+      } else {
+        void this.showToast('Estás sin conexión, tus datos se guardarán localmente');
+      }
+      this.hasBooking = true;
+      this.screen = 'confirmed';
+      this.scrollContentToTop();
+    } catch (error) {
+      console.error('No se pudo guardar la reserva localmente.', error);
+      void this.showToast('No se pudo guardar la cita. Inténtalo de nuevo.');
+    } finally {
+      this.savingBooking = false;
+    }
   }
 
   resetFlow(): void {

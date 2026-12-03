@@ -140,6 +140,8 @@ ion-item-option ion-icon { font-size: 17px; }
 .total-row strong { color: #342d3c; font-size: 9px; }
 .confirm-button { margin: 0; }
 .privacy-note { margin: 8px 0 0; text-align: center; color: #a099a5; font-size: 8px; }
+.offline-save-note { display: flex; align-items: center; gap: 7px; margin: 10px 0 8px; padding: 9px 10px; border: 1px solid #f0d7b2; border-radius: 9px; color: #805019; background: #fff7ec; font-size: 9px; line-height: 1.4; }
+.offline-save-note ion-icon { flex: 0 0 auto; font-size: 15px; }
 
 .confirmation-screen { min-height: calc(100vh - 24px); display: flex; flex-direction: column; align-items: stretch; justify-content: center; padding-bottom: 20px; text-align: center; }
 .success-icon { width: 62px; height: 62px; display: grid; place-items: center; align-self: center; margin: 10px 0 15px; border: 8px solid #f1e9fb; border-radius: 50%; color: white; background: #7137c7; font-size: 27px; }

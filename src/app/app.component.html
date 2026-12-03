@@ -1,4 +1,12 @@
 <ion-app>
+  <div *ngIf="network.status$ | async as networkStatus" class="network-banner" [class.offline]="!networkStatus.connected" role="status" aria-live="polite">
+    <ion-icon [name]="networkStatus.connected ? 'cloud-done-outline' : 'cloud-offline-outline'"></ion-icon>
+    <strong>{{ networkStatus.connected ? 'En línea' : 'Sin conexión' }}</strong>
+    <span *ngIf="networkStatus.connected && networkStatus.connectionType !== 'unknown'">· {{ networkStatus.connectionType === 'wifi' ? 'Wi-Fi' : networkStatus.connectionType === 'cellular' ? 'Datos móviles' : '' }}</span>
+    <ng-container *ngIf="offlineBookings.pendingCount$ | async as pendingCount">
+      <span *ngIf="pendingCount > 0">· {{ pendingCount }} pendiente(s)</span>
+    </ng-container>
+  </div>
   <ion-split-pane contentId="main-content" when="md">
   <ion-menu menuId="citer-menu" contentId="main-content" type="overlay">
     <ion-header>

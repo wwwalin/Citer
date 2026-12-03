@@ -1,0 +1,1 @@
+Pendiente de capturar Citer ejecutándose en Android con red activa y con modo avión.

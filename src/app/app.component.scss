@@ -1,4 +1,7 @@
 ion-menu ion-toolbar { --background: #f8f5fb; --color: #251d30; }
+.network-banner { min-height: 30px; display: flex; justify-content: center; align-items: center; gap: 5px; padding: 5px 10px; color: #236642; background: #eaf7ef; font-size: 10px; }
+.network-banner ion-icon { font-size: 13px; }
+.network-banner.offline { color: #8a4c16; background: #fff2df; }
 ion-menu ion-title { display: flex; align-items: center; gap: 9px; font-size: 17px; font-weight: 760; }
 .menu-mark { display: inline-grid; width: 29px; height: 29px; place-items: center; margin-right: 7px; border-radius: 8px; color: #fff; background: #7137c7; vertical-align: middle; }
 ion-menu ion-item { --min-height: 47px; --padding-start: 16px; font-size: 13px; }
