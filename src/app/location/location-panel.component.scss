@@ -1,0 +1,49 @@
+:host { display: block; }
+
+.location-panel { display: grid; gap: 14px; padding: 2px 0 74px; color: #201a2b; }
+.location-header { display: flex; align-items: center; justify-content: space-between; margin: 0 -9px; }
+.back-button { margin: 0; --color: #7137c7; font-size: 11px; }
+.step-label,.eyebrow { color: #7d54ad; font-size: 9px; font-weight: 730; letter-spacing: .8px; }
+.title-block h1 { margin: 5px 0; font-size: 21px; line-height: 1.15; font-weight: 780; }
+.title-block p,.section-heading p { margin: 0; color: #89818f; font-size: 10px; }
+.location-actions { display: grid; gap: 7px; }
+.location-actions ion-button,.motion-card > ion-button { margin: 0; --border-radius: 10px; min-height: 40px; font-size: 11px; text-transform: none; }
+.primary-button { --background: #7137c7; --box-shadow: none; }
+.error-note { display: flex; align-items: flex-start; gap: 7px; padding: 10px; border: 1px solid #f0d7b2; border-radius: 9px; color: #805019; background: #fff7ec; font-size: 10px; line-height: 1.45; }
+.error-note ion-icon { flex: 0 0 auto; font-size: 16px; }
+.coordinates-card,.map-section,.nearby-business-card,.geofence-card,.motion-card { margin: 0; padding: 12px; border: 1px solid #eae4ef; border-radius: 13px; background: #fff; }
+.coordinates-heading,.section-heading { display: flex; align-items: center; justify-content: space-between; }
+.coordinates-heading strong,.section-heading h2 { margin: 0; font-size: 12px; font-weight: 750; }
+.coordinates-heading > span { color: #8a8390; font-size: 9px; }
+.coordinates-heading > span.tracking-dot { color: #159451; }
+.coordinate-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 7px; margin-top: 12px; }
+.coordinate-grid > div,.motion-values > div { display: grid; gap: 3px; }
+.coordinate-grid small,.motion-values small { color: #948c99; font-size: 8px; letter-spacing: .45px; }
+.coordinate-grid strong { font-size: 11px; font-variant-numeric: tabular-nums; }
+.coordinates-card > p,.map-hint,.motion-hint,.geofence-empty { margin: 9px 0 0; color: #928b97; font-size: 9px; line-height: 1.4; }
+.section-heading { margin-bottom: 9px; }
+.section-heading h2 { margin-bottom: 3px; }
+.section-heading > ion-icon { color: #7137c7; font-size: 18px; }
+.location-map { width: 100%; height: 250px; border-radius: 9px; background: #f1edf5; overflow: hidden; z-index: 0; }
+.nearby-business-card { display: grid; gap: 7px; }
+.nearby-empty,.nearby-footnote { margin: 0; color: #928b97; font-size: 9px; line-height: 1.4; }
+.nearby-business { display: flex; align-items: center; gap: 9px; width: 100%; padding: 9px; border: 1px solid #eee7f4; border-radius: 10px; color: #30263c; background: #fff; text-align: left; }
+.nearby-business-pin,.nearby-business-arrow { color: #159451; font-size: 16px; }
+.nearby-business-copy { display: grid; gap: 3px; min-width: 0; flex: 1; }
+.nearby-business-copy strong { font-size: 10px; }
+.nearby-business-copy small { color: #827b89; font-size: 8px; line-height: 1.3; }
+.nearby-business-copy .demo-badge { width: max-content; padding: 2px 5px; border-radius: 5px; color: #79532b; background: #fff1d9; font-size: 7px; }
+.nearby-footnote { color: #a099a5; font-size: 8px; }
+.geofence-actions { display: flex; flex-wrap: wrap; gap: 5px; }
+.geofence-actions ion-button { margin: 0; --border-radius: 9px; font-size: 9px; text-transform: none; }
+.geofence-result { display: flex; align-items: center; gap: 9px; margin-top: 11px; padding: 9px; border-radius: 9px; background: #f8f6fa; }
+.status-indicator { width: 11px; height: 11px; flex: 0 0 11px; border-radius: 50%; background: #d47736; }
+.status-indicator.inside { background: #159451; }
+.geofence-result > div { display: grid; gap: 3px; }
+.geofence-result strong { font-size: 10px; }
+.geofence-result small { color: #827b89; font-size: 9px; }
+.motion-card > ion-button { --border-color: #d8c7ee; --color: #7137c7; }
+.motion-values { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 11px; }
+.motion-values > div { padding: 8px; border-radius: 8px; background: #f8f6fa; }
+.motion-values strong { font-size: 12px; font-variant-numeric: tabular-nums; }
+.privacy-note { margin: 0; color: #a099a5; font-size: 8px; line-height: 1.4; text-align: center; }

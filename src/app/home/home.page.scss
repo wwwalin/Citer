@@ -50,6 +50,21 @@ ion-button { --border-radius: 10px; text-transform: none; letter-spacing: 0; fon
 .location-row { display: flex; align-items: center; justify-content: space-between; margin: 0 0 10px; }
 .location-row strong { display: block; margin-top: 4px; font-size: 11px; }
 .location-row button { font-size: 10px; }
+.location-entry-card { margin-bottom: 10px; }
+.nearby-card { margin: 0 0 10px; padding: 10px 11px; border: 1px solid #e9e1f1; border-radius: 12px; background: #fbf9fd; }
+.nearby-card-heading { display: flex; align-items: center; gap: 8px; }
+.nearby-card-heading > div { display: grid; gap: 3px; flex: 1; }
+.nearby-card-heading strong { color: #30263c; font-size: 10px; }
+.nearby-button,.nearby-stop-button { height: 31px; margin: 0; font-size: 9px; }
+.nearby-button { --border-color: #d8c7ee; --color: #7137c7; }
+.nearby-stop-button { --color: #746a7e; }
+.nearby-card > p { margin: 6px 0 0; color: #81778b; font-size: 8px; line-height: 1.35; }
+.nearby-results { display: grid; gap: 5px; margin-top: 7px; }
+.nearby-result { width: 100%; display: flex; align-items: center; gap: 8px; padding: 7px 8px; border: 1px solid #eee7f4; border-radius: 9px; text-align: left; color: #31273b; background: #fff; }
+.nearby-result > span:nth-child(2) { display: grid; gap: 3px; flex: 1; }
+.nearby-result strong { font-size: 9px; }
+.nearby-result small { color: #887d93; font-size: 8px; }
+.nearby-signal,.nearby-chevron { color: #7137c7; font-size: 14px; }
 .citer-search { --background: #f8f6fa; --box-shadow: none; --border-radius: 11px; --placeholder-color: #938d98; --icon-color: #716a78; min-height: 40px; padding: 0; font-size: 11px; }
 .section-heading { display: flex; align-items: center; justify-content: space-between; margin: 15px 0 9px; }
 .section-heading h2 { margin: 0; font-size: 12px; font-weight: 750; }
@@ -64,6 +79,7 @@ ion-button { --border-radius: 10px; text-transform: none; letter-spacing: 0; fon
 .business-item::part(native) { padding-top: 10px; padding-bottom: 10px; }
 .business-art { width: 51px; height: 54px; margin-right: 9px; display: grid; place-items: center; border-radius: 9px; color: #8d63ba; background: linear-gradient(145deg, #f0eaf6, #e9e3f0); font-size: 13px; font-weight: 740; }
 .business-info { min-width: 0; }
+.demo-badge { display: inline-block; padding: 2px 5px; border-radius: 5px; color: #79532b; background: #fff1d9; font-size: 7px; vertical-align: middle; letter-spacing: .3px; }
 .business-info strong { display: block; margin-bottom: 4px; font-size: 11px; font-weight: 730; }
 .business-info p { margin: 0 0 3px; color: #77717d; font-size: 9px; }
 .business-info .distance { color: #9b95a0; }

@@ -30,6 +30,30 @@
           <button class="avatar-button" aria-label="Perfil">A</button>
         </header>
         <div class="location-row"><div><span class="eyebrow">UBICACIÓN</span><strong>Santiago de los Caballeros</strong></div><button (click)="showToast('Ubicación: Santiago de los Caballeros')">Cambiar</button></div>
+        <section class="nearby-card location-entry-card">
+          <div class="nearby-card-heading"><div><span class="eyebrow">UNIDAD VI</span><strong>Mapa, ubicación y sensores</strong></div>
+            <ion-button size="small" fill="outline" class="nearby-button" (click)="openLocationTools()">
+              <ion-icon slot="start" name="navigate-outline"></ion-icon>Abrir
+            </ion-button>
+          </div>
+          <p>Consulta tu posición real, inicia el rastreo GPS y prueba la geocerca y el acelerómetro.</p>
+        </section>
+        <section class="nearby-card" aria-label="Búsqueda de negocios cercanos por Bluetooth">
+          <div class="nearby-card-heading"><div><span class="eyebrow">CONECTIVIDAD BLE</span><strong>Busca negocios cercanos</strong></div>
+            <ion-button size="small" fill="outline" class="nearby-button" (click)="toggleNearbyScan()" [disabled]="nearbyScanActive">
+              <ion-icon slot="start" name="bluetooth-outline"></ion-icon>Buscar
+            </ion-button>
+            <ion-button *ngIf="nearbyScanActive" size="small" fill="clear" class="nearby-stop-button" (click)="toggleNearbyScan()">Detener</ion-button>
+          </div>
+          <p *ngIf="nearbyScanMessage" role="status">{{ nearbyScanMessage }}</p>
+          <div *ngIf="nearbyBusinesses.length" class="nearby-results">
+            <button *ngFor="let business of nearbyBusinesses" class="nearby-result" (click)="openNearbyBusiness(business)">
+              <span class="nearby-signal"><ion-icon name="radio-outline"></ion-icon></span>
+              <span><strong>{{ business.name }}</strong><small>Señal Citer detectada · {{ business.service }}</small></span>
+              <ion-icon name="chevron-forward" class="nearby-chevron"></ion-icon>
+            </button>
+          </div>
+        </section>
         <ion-searchbar [(ngModel)]="searchText" placeholder="Negocio o servicio" class="citer-search" searchIcon="search-outline" debounce="150"></ion-searchbar>
         <div class="section-heading"><h2>Categorías</h2></div>
         <div class="category-row">
@@ -41,7 +65,7 @@
           <ion-item-sliding *ngFor="let business of filteredBusinesses">
             <ion-item lines="none" class="business-item" button (pointerdown)="startLongPress(business)" (pointerup)="cancelLongPress()" (pointerleave)="cancelLongPress()" (pointermove)="cancelLongPress()" (click)="openBusiness(business)">
               <div class="business-art" slot="start"><span>{{ business.initials }}</span></div>
-              <div class="business-info"><strong>{{ business.name }}</strong><p>{{ business.service }} · ★ {{ business.rating }} ({{ business.reviews }})</p><p class="distance">{{ business.distance }} · desde RD$ {{ business.from }}</p><span class="next-slot">Próxima cita: {{ business.nextSlot }}</span></div>
+              <div class="business-info"><strong>{{ business.name }} <small *ngIf="business.demo" class="demo-badge">DEMO</small></strong><p>{{ business.service }} · ★ {{ business.rating }} ({{ business.reviews }})</p><p *ngIf="business.demo" class="distance">📍 Aguaramole, Santiago · Ubicación de prueba</p><p *ngIf="!business.demo" class="distance">{{ business.distance }}</p><p>Desde RD$ {{ business.from }}</p><span class="next-slot">Próxima cita: {{ business.nextSlot }}</span></div>
               <ion-icon name="chevron-forward" slot="end" class="chevron"></ion-icon>
             </ion-item>
             <ion-item-options side="end"><ion-item-option color="danger" (click)="removeBusiness(business); $event.stopPropagation()"><ion-icon name="trash-outline"></ion-icon><span>Eliminar</span></ion-item-option></ion-item-options>
@@ -51,11 +75,15 @@
         <nav class="bottom-nav"><button [class.active]="!showSavedOnly" (click)="goToExplore()"><ion-icon name="search-outline"></ion-icon><span>Buscar</span></button><button [class.active]="showSavedOnly" (click)="showSavedOnly = true; selectedCategory = 'Todos'"><ion-icon name="heart-outline"></ion-icon><span>Guardados</span></button><button (click)="showToast('Tu perfil estará disponible próximamente')"><ion-icon name="person-outline"></ion-icon><span>Perfil</span></button></nav>
       </section>
 
+      <section *ngSwitchCase="'location'" class="flow-screen location-screen">
+        <app-location-panel [businesses]="businesses" (businessSelected)="openLocationBusiness($event)" (close)="closeLocationTools()"></app-location-panel>
+      </section>
+
       <section *ngSwitchCase="'service'" class="flow-screen">
         <header class="simple-header"><button type="button" class="back-link" aria-label="Volver a resultados" (click)="backToResults()"><span class="back-chevron" aria-hidden="true">‹</span><span>Volver a resultados</span></button><span class="step-count">Paso 2 de 4 · Servicio</span></header>
         <div class="flow-progress" role="progressbar" aria-label="Progreso de la reserva" aria-valuemin="1" aria-valuemax="4" aria-valuenow="2"><span class="done"></span><span class="active"></span><span></span><span></span></div>
         <ion-card class="business-cover" (touchstart)="onPinchStart($event)" (touchmove)="onPinchMove($event)" (touchend)="onPinchEnd($event)" (dblclick)="toggleImageZoom()" aria-label="Imagen del negocio: pellizca o toca dos veces para ampliar"><img class="cover-art" src="assets/studio-nova.svg" alt="Vista del interior de Studio Nova" [style.transform]="'scale(' + imageScale + ')' "><span class="open-pill">Abierto</span><span class="zoom-hint"><ion-icon name="expand-outline"></ion-icon> Pellizca o toca dos veces para ampliar</span></ion-card>
-        <div class="business-title"><h1>{{ currentBusiness?.name }}</h1><p>{{ currentBusiness?.service }} · ★ {{ currentBusiness?.rating }} ({{ currentBusiness?.reviews }} reseñas)</p><p class="pin-line">📍 {{ currentBusiness?.address }} · {{ currentBusiness?.distance }}</p></div>
+        <div class="business-title"><h1>{{ currentBusiness?.name }} <small *ngIf="currentBusiness?.demo" class="demo-badge">DEMO</small></h1><p>{{ currentBusiness?.service }} · ★ {{ currentBusiness?.rating }} ({{ currentBusiness?.reviews }} reseñas)</p><p class="pin-line">📍 {{ currentBusiness?.address }}<span *ngIf="!currentBusiness?.demo"> · {{ currentBusiness?.distance }}</span></p></div>
         <div class="section-heading service-heading"><h2>Elige un servicio</h2></div>
         <ion-list class="service-options">
           <button *ngFor="let service of services" class="service-option" [class.selected]="selectedService.name === service.name" (click)="selectedService = service">

@@ -2,11 +2,13 @@ import { Component, HostListener } from '@angular/core';
 import { ActionSheetController, ToastController } from '@ionic/angular/lazy';
 import { NetworkService } from '../../../detector_red/network.service';
 import { OfflineBookingService } from '../../../modo_offline/offline-booking.service';
+import { NearbyBusinessesService } from '../../../conectividad/nearby-businesses.service';
 
-type Screen = 'welcome' | 'explore' | 'service' | 'booking' | 'confirmed';
+type Screen = 'welcome' | 'explore' | 'location' | 'service' | 'booking' | 'confirmed';
 type Category = 'Todos' | 'Peluquería' | 'Uñas' | 'Barbería';
 
 interface Business {
+  beaconId: string;
   name: string;
   service: string;
   category: Category;
@@ -17,6 +19,9 @@ interface Business {
   nextSlot: string;
   initials: string;
   address: string;
+  latitude?: number;
+  longitude?: number;
+  demo?: boolean;
 }
 
 interface AppointmentDay {
@@ -45,6 +50,9 @@ export class HomePage {
   hasBooking = false;
   isOnline = false;
   savingBooking = false;
+  nearbyScanActive = false;
+  nearbyScanMessage = '';
+  nearbyBusinesses: Business[] = [];
   imageScale = 1;
   private pinchStartDistance = 0;
   private pinchStartScale = 1;
@@ -59,11 +67,11 @@ export class HomePage {
   categories: Category[] = ['Todos', 'Peluquería', 'Uñas', 'Barbería'];
   times = ['10:00 AM', '10:30 AM', '11:00 AM', '11:30 AM', '12:30 PM', '2:00 PM'];
   businesses: Business[] = [
-    { name: 'Studio Nova', service: 'Corte · ★ 4.8', category: 'Peluquería', rating: '4.8', reviews: 86, distance: 'A 0.8 km', from: 300, nextSlot: '10:30', initials: 'SN', address: '12 Barrington St' },
-    { name: 'Casa del Cabello', service: 'Color · ★ 4.6', category: 'Peluquería', rating: '4.6', reviews: 52, distance: 'A 1.4 km', from: 400, nextSlot: '11:15', initials: 'CC', address: '8 Calle del Sol' },
-    { name: 'Barbería Central', service: 'Barbería · ★ 4.9', category: 'Barbería', rating: '4.9', reviews: 104, distance: 'A 1.1 km', from: 250, nextSlot: '12:00', initials: 'BC', address: '24 Calle Restauración' },
-    { name: 'Luna Nails', service: 'Manicura · ★ 4.7', category: 'Uñas', rating: '4.7', reviews: 63, distance: 'A 1.7 km', from: 350, nextSlot: '1:00', initials: 'LN', address: '17 Calle del Sol' },
-    { name: 'Salón Aurora', service: 'Color y peinado · ★ 4.8', category: 'Peluquería', rating: '4.8', reviews: 71, distance: 'A 2.0 km', from: 450, nextSlot: '2:30', initials: 'SA', address: '31 Calle Duarte' },
+    { beaconId: 'studio-nova', name: 'Studio Nova', service: 'Corte · ★ 4.8', category: 'Peluquería', rating: '4.8', reviews: 86, distance: 'A 0.8 km', from: 300, nextSlot: '10:30', initials: 'SN', address: 'Aguaramole, Santiago (negocio de demostración)', latitude: 19.4791963, longitude: -70.6930568, demo: true },
+    { beaconId: 'casa-del-cabello', name: 'Casa del Cabello', service: 'Color · ★ 4.6', category: 'Peluquería', rating: '4.6', reviews: 52, distance: 'A 1.4 km', from: 400, nextSlot: '11:15', initials: 'CC', address: '8 Calle del Sol' },
+    { beaconId: 'barberia-central', name: 'Barbería Central', service: 'Barbería · ★ 4.9', category: 'Barbería', rating: '4.9', reviews: 104, distance: 'A 1.1 km', from: 250, nextSlot: '12:00', initials: 'BC', address: '24 Calle Restauración' },
+    { beaconId: 'luna-nails', name: 'Luna Nails', service: 'Manicura · ★ 4.7', category: 'Uñas', rating: '4.7', reviews: 63, distance: 'A 1.7 km', from: 350, nextSlot: '1:00', initials: 'LN', address: '17 Calle del Sol' },
+    { beaconId: 'salon-aurora', name: 'Salón Aurora', service: 'Color y peinado · ★ 4.8', category: 'Peluquería', rating: '4.8', reviews: 71, distance: 'A 2.0 km', from: 450, nextSlot: '2:30', initials: 'SA', address: '31 Calle Duarte' },
   ];
   services = [
     { name: 'Corte clásico', duration: 30, price: 300 },
@@ -77,6 +85,7 @@ export class HomePage {
     private actionSheetController: ActionSheetController,
     private readonly network: NetworkService,
     private readonly offlineBookings: OfflineBookingService,
+    private readonly nearbyBusinessService: NearbyBusinessesService,
   ) {
     this.selectedDate = this.days[0]?.iso ?? '';
     this.network.status$.subscribe((status) => { this.isOnline = status.connected; });
@@ -107,6 +116,21 @@ export class HomePage {
     this.showSavedOnly = false;
     this.screen = 'explore';
     this.scrollContentToTop();
+  }
+
+  openLocationTools(): void {
+    this.screen = 'location';
+    this.scrollContentToTop();
+  }
+
+  closeLocationTools(): void {
+    this.screen = 'explore';
+    this.scrollContentToTop();
+  }
+
+  openLocationBusiness(businessId: string): void {
+    const business = this.businesses.find((item) => item.beaconId === businessId);
+    if (business) this.openBusiness(business);
   }
 
   goToBooking(): void {
@@ -152,6 +176,9 @@ export class HomePage {
         break;
       case 'profile':
         void this.showToast('La sección de perfil estará disponible próximamente');
+        break;
+      case 'location':
+        this.openLocationTools();
         break;
     }
   }
@@ -203,6 +230,49 @@ export class HomePage {
     this.businesses = this.businesses.filter((item) => item.name !== business.name);
     this.savedBusinesses = this.savedBusinesses.filter((name) => name !== business.name);
     void this.showToast(`${business.name} eliminado de la lista`);
+  }
+
+  async toggleNearbyScan(): Promise<void> {
+    if (this.nearbyScanActive) {
+      await this.nearbyBusinessService.stop();
+      this.nearbyScanActive = false;
+      this.nearbyScanMessage = 'Búsqueda detenida.';
+      return;
+    }
+
+    this.nearbyBusinesses = [];
+    this.nearbyScanActive = true;
+    this.nearbyScanMessage = 'Buscando anuncios BLE de negocios cercanos durante 12 segundos…';
+
+    try {
+      await this.nearbyBusinessService.scan(
+        ({ businessId }) => {
+          const match = this.businesses.find((business) => business.beaconId === businessId);
+          if (match && !this.nearbyBusinesses.some((business) => business.beaconId === businessId)) {
+            this.nearbyBusinesses = [...this.nearbyBusinesses, match];
+            this.nearbyScanMessage = 'Se detectaron negocios cercanos.';
+          }
+        },
+        () => {
+          this.nearbyScanActive = false;
+          if (this.nearbyBusinesses.length === 0) {
+            this.nearbyScanMessage = 'No se detectó el anuncio. En nRF Connect, incluye “Studio Nova” como Complete Local Name y deja el anuncio activo cerca.';
+          }
+        },
+      );
+    } catch (error) {
+      this.nearbyScanActive = false;
+      const message = error instanceof Error ? error.message : String(error);
+      this.nearbyScanMessage = message === 'ANDROID_ONLY'
+        ? 'La búsqueda Bluetooth está disponible en la app Android.'
+        : 'No se pudo iniciar Bluetooth. Revisa el permiso de dispositivos cercanos y vuelve a intentar.';
+    }
+  }
+
+  async openNearbyBusiness(business: Business): Promise<void> {
+    await this.nearbyBusinessService.stop();
+    this.nearbyScanActive = false;
+    this.openBusiness(business);
   }
 
   onPinchStart(event: TouchEvent): void {

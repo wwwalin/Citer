@@ -1,0 +1,82 @@
+<section class="location-panel">
+  <header class="location-header">
+    <ion-button fill="clear" class="back-button" (click)="close.emit()" aria-label="Volver a explorar">
+      <ion-icon slot="start" name="arrow-back-outline"></ion-icon>Volver
+    </ion-button>
+    <span class="step-label">UNIDAD VI</span>
+  </header>
+
+  <div class="title-block">
+    <span class="eyebrow">UBICACIÓN Y SENSORES</span>
+    <h1>Explora tu entorno</h1>
+    <p>Ubicación real del teléfono, seguimiento y geocerca.</p>
+  </div>
+
+  <div class="location-actions">
+    <ion-button expand="block" class="primary-button" [disabled]="isLocating" (click)="locateNow()">
+      <ion-icon slot="start" name="locate-outline"></ion-icon>
+      {{ isLocating ? 'Obteniendo ubicación…' : 'Obtener mi ubicación' }}
+    </ion-button>
+    <ion-button expand="block" fill="outline" [color]="isTracking ? 'danger' : 'tertiary'" (click)="toggleTracking()">
+      <ion-icon slot="start" [name]="isTracking ? 'pause-circle-outline' : 'navigate-outline'"></ion-icon>
+      {{ isTracking ? 'Detener rastreo' : 'Iniciar rastreo continuo' }}
+    </ion-button>
+  </div>
+
+  <div class="error-note" *ngIf="errorMessage" role="status" aria-live="polite">
+    <ion-icon name="information-circle-outline"></ion-icon><span>{{ errorMessage }}</span>
+  </div>
+
+  <section class="coordinates-card" aria-live="polite">
+    <div class="coordinates-heading"><strong>Tu posición</strong><span [class.tracking-dot]="isTracking">{{ isTracking ? 'Rastreando' : (latitude === undefined ? 'Sin posición' : 'Actualizada') }}</span></div>
+    <div class="coordinate-grid">
+      <div><small>LATITUD</small><strong>{{ latitude === undefined ? '—' : (latitude | number:'1.6-6') }}</strong></div>
+      <div><small>LONGITUD</small><strong>{{ longitude === undefined ? '—' : (longitude | number:'1.6-6') }}</strong></div>
+      <div><small>PRECISIÓN</small><strong>{{ accuracy === undefined ? '—' : (accuracy | number:'1.0-0') + ' m' }}</strong></div>
+    </div>
+    <p *ngIf="latitude === undefined">La app pedirá permiso y leerá la ubicación del dispositivo. No se usa una posición simulada.</p>
+  </section>
+
+  <section class="map-section">
+    <div class="section-heading"><div><h2>Mapa</h2><p>OpenStreetMap · Leaflet</p></div><ion-icon name="map-outline"></ion-icon></div>
+    <div id="citer-location-map" class="location-map" aria-label="Mapa interactivo, toca para elegir el centro de la geocerca"></div>
+    <p class="map-hint">El círculo violeta muestra la precisión GPS; el marcador verde señala un negocio con ubicación.</p>
+  </section>
+
+  <section class="nearby-business-card">
+    <div class="section-heading"><div><h2>Negocios cercanos</h2><p>Dentro de {{ nearbyRadius / 1000 }} km de tu ubicación</p></div><ion-icon name="business-outline"></ion-icon></div>
+    <p class="nearby-empty" *ngIf="latitude === undefined">Pulsa “Obtener mi ubicación” para buscar en el catálogo de Citer.</p>
+    <p class="nearby-empty" *ngIf="latitude !== undefined && nearbyBusinesses.length === 0">No hay negocios con ubicación registrada en este radio.</p>
+    <button *ngFor="let business of nearbyBusinesses" class="nearby-business" (click)="businessSelected.emit(business.beaconId)">
+      <span class="nearby-business-pin"><ion-icon name="location-outline"></ion-icon></span>
+      <span class="nearby-business-copy"><strong>{{ business.name }} <small *ngIf="business.demo" class="demo-badge">DEMO</small></strong><small>{{ business.address }}</small><small>A {{ business.distance < 1000 ? (business.distance | number:'1.0-0') + ' m' : (business.distance / 1000 | number:'1.1-1') + ' km' }}</small></span>
+      <ion-icon name="chevron-forward-outline" class="nearby-business-arrow"></ion-icon>
+    </button>
+    <p class="nearby-footnote" *ngIf="nearbyBusinesses.length">Studio Nova es un negocio ficticio de demostración; su punto en Aguaramole es aproximado.</p>
+  </section>
+
+  <section class="geofence-card">
+    <div class="section-heading"><div><h2>Geocerca de demostración</h2><p>Radio fijo: {{ geofenceRadius }} metros</p></div><ion-icon name="radio-outline"></ion-icon></div>
+    <div class="geofence-actions">
+      <ion-button size="small" fill="outline" (click)="chooseGeofenceOnMap()">Elegir punto en mapa</ion-button>
+      <ion-button size="small" fill="clear" (click)="useCurrentPositionAsGeofence()">Usar mi posición</ion-button>
+    </div>
+    <div class="geofence-result" *ngIf="distanceToGeofence !== undefined; else chooseTarget">
+      <span class="status-indicator" [class.inside]="isInsideGeofence"></span>
+      <div><strong>{{ isInsideGeofence ? 'Dentro del radio' : 'Fuera del radio' }}</strong><small>Distancia Haversine: {{ distanceToGeofence | number:'1.0-0' }} m</small></div>
+    </div>
+    <ng-template #chooseTarget><p class="geofence-empty">Obtén tu posición y elige un punto del mapa para medir la distancia real.</p></ng-template>
+  </section>
+
+  <section class="motion-card">
+    <div class="section-heading"><div><h2>Acelerómetro</h2><p>Sensor de movimiento del dispositivo</p></div><ion-icon name="phone-portrait-outline"></ion-icon></div>
+    <ion-button expand="block" fill="outline" (click)="toggleMotion()">
+      <ion-icon slot="start" [name]="isReadingMotion ? 'pause-circle-outline' : 'speedometer-outline'"></ion-icon>
+      {{ isReadingMotion ? 'Detener acelerómetro' : 'Iniciar acelerómetro' }}
+    </ion-button>
+    <div class="motion-values"><div><small>X</small><strong>{{ acceleration.x | number:'1.1-2' }}</strong></div><div><small>Y</small><strong>{{ acceleration.y | number:'1.1-2' }}</strong></div><div><small>Z</small><strong>{{ acceleration.z | number:'1.1-2' }}</strong></div></div>
+    <p class="motion-hint" role="status">{{ motionMessage }}</p>
+  </section>
+
+  <p class="privacy-note">La ubicación y los datos del sensor se usan en esta pantalla y no se envían a un servidor.</p>
+</section>
