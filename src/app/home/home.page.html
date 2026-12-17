@@ -30,6 +30,30 @@
           <button class="avatar-button" aria-label="Perfil">A</button>
         </header>
         <div class="location-row"><div><span class="eyebrow">UBICACIÓN</span><strong>Santiago de los Caballeros</strong></div><button (click)="showToast('Ubicación: Santiago de los Caballeros')">Cambiar</button></div>
+        <section class="nearby-card location-entry-card">
+          <div class="nearby-card-heading"><div><span class="eyebrow">UNIDAD VI</span><strong>Mapa, ubicación y sensores</strong></div>
+            <ion-button size="small" fill="outline" class="nearby-button" (click)="openLocationTools()">
+              <ion-icon slot="start" name="navigate-outline"></ion-icon>Abrir
+            </ion-button>
+          </div>
+          <p>Consulta tu posición real, inicia el rastreo GPS y prueba la geocerca y el acelerómetro.</p>
+        </section>
+        <section class="nearby-card" aria-label="Búsqueda de negocios cercanos por Bluetooth">
+          <div class="nearby-card-heading"><div><span class="eyebrow">CONECTIVIDAD BLE</span><strong>Busca negocios cercanos</strong></div>
+            <ion-button size="small" fill="outline" class="nearby-button" (click)="toggleNearbyScan()" [disabled]="nearbyScanActive">
+              <ion-icon slot="start" name="bluetooth-outline"></ion-icon>Buscar
+            </ion-button>
+            <ion-button *ngIf="nearbyScanActive" size="small" fill="clear" class="nearby-stop-button" (click)="toggleNearbyScan()">Detener</ion-button>
+          </div>
+          <p *ngIf="nearbyScanMessage" role="status">{{ nearbyScanMessage }}</p>
+          <div *ngIf="nearbyBusinesses.length" class="nearby-results">
+            <button *ngFor="let business of nearbyBusinesses" class="nearby-result" (click)="openNearbyBusiness(business)">
+              <span class="nearby-signal"><ion-icon name="radio-outline"></ion-icon></span>
+              <span><strong>{{ business.name }}</strong><small>Señal Citer detectada · {{ business.service }}</small></span>
+              <ion-icon name="chevron-forward" class="nearby-chevron"></ion-icon>
+            </button>
+          </div>
+        </section>
         <ion-searchbar [(ngModel)]="searchText" placeholder="Negocio o servicio" class="citer-search" searchIcon="search-outline" debounce="150"></ion-searchbar>
         <div class="section-heading"><h2>Categorías</h2></div>
         <div class="category-row">
@@ -49,6 +73,10 @@
           <div *ngIf="filteredBusinesses.length === 0" class="empty-state"><ion-icon name="search-outline"></ion-icon><p>{{ showSavedOnly ? 'Todavía no guardas negocios. Mantén pulsado uno para guardarlo.' : 'No encontramos negocios con esa búsqueda.' }}</p></div>
         </ion-list>
         <nav class="bottom-nav"><button [class.active]="!showSavedOnly" (click)="goToExplore()"><ion-icon name="search-outline"></ion-icon><span>Buscar</span></button><button [class.active]="showSavedOnly" (click)="showSavedOnly = true; selectedCategory = 'Todos'"><ion-icon name="heart-outline"></ion-icon><span>Guardados</span></button><button (click)="showToast('Tu perfil estará disponible próximamente')"><ion-icon name="person-outline"></ion-icon><span>Perfil</span></button></nav>
+      </section>
+
+      <section *ngSwitchCase="'location'" class="flow-screen location-screen">
+        <app-location-panel (close)="closeLocationTools()"></app-location-panel>
       </section>
 
       <section *ngSwitchCase="'service'" class="flow-screen">
